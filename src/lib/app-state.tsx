@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   SAMPLE_ACTIVITY,
   SAMPLE_TICKETS,
@@ -45,6 +45,64 @@ const stamp = () =>
     minute: "2-digit",
   }).format(new Date());
 
+const TICKETS_STORAGE_KEY = "fixmyline:tickets:v1";
+
+function isTicketStatus(value: unknown): value is TicketStatus {
+  return (
+    value === "Under Review" ||
+    value === "Escalated to Support" ||
+    value === "Pending Review" ||
+    value === "Forwarded to Operations" ||
+    value === "Resolved"
+  );
+}
+
+function isStoredTicket(value: unknown): value is Ticket {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const record = value as Record<string, unknown>;
+  const summary = record["summary"];
+  const subscriber = record["subscriber"];
+  const validSubscriber =
+    subscriber === undefined ||
+    (subscriber !== null && typeof subscriber === "object" && !Array.isArray(subscriber) &&
+      typeof (subscriber as Record<string, unknown>)["name"] === "string" &&
+      typeof (subscriber as Record<string, unknown>)["id"] === "string");
+
+  return (
+    typeof record["id"] === "string" &&
+    typeof record["date"] === "string" &&
+    isTicketStatus(record["status"]) &&
+    Array.isArray(summary) &&
+    summary.length === 2 &&
+    typeof summary[0] === "string" &&
+    typeof summary[1] === "string" &&
+    validSubscriber
+  );
+}
+
+export function parseTicketSnapshot(raw: string | null): Ticket[] | null {
+  if (raw === null) return null;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter(isStoredTicket) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function serializeTicketSnapshot(tickets: Ticket[]): string {
+  return JSON.stringify(tickets);
+}
+
+function persistTicketSnapshot(tickets: Ticket[]) {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(TICKETS_STORAGE_KEY, serializeTicketSnapshot(tickets));
+  } catch {
+    // Keep the live session usable when browser storage is unavailable or full.
+  }
+}
+
 export function AppStateProvider({ children }: { children: ReactNode }) {
   const [scenarioId, setScenarioId] = useState<ScenarioId>("offline");
   const [tickets, setTickets] = useState<Ticket[]>(SAMPLE_TICKETS);
@@ -67,6 +125,16 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const ticketsRef = useRef(tickets);
   ticketsRef.current = tickets;
 
+  useEffect(() => {
+    const cachedTickets = parseTicketSnapshot(window.localStorage.getItem(TICKETS_STORAGE_KEY));
+    if (cachedTickets === null) {
+      persistTicketSnapshot(ticketsRef.current);
+      return;
+    }
+    ticketsRef.current = cachedTickets;
+    setTickets(cachedTickets);
+  }, []);
+
   const logComplaint = useCallback(
     (summary: [string, string], opts?: { id?: string; status?: TicketStatus }) => {
       const existing = ticketsRef.current.map((t) => t.id);
@@ -81,8 +149,10 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         summary,
         subscriber: { name: sub.name, id: sub.id },
       };
-      ticketsRef.current = [ticket, ...ticketsRef.current];
-      setTickets((t) => (t.some((x) => x.id === ticketId) ? t : [ticket, ...t]));
+      const nextTickets = [ticket, ...ticketsRef.current];
+      ticketsRef.current = nextTickets;
+      persistTicketSnapshot(nextTickets);
+      setTickets(nextTickets);
       setActivity((a) => [
         { id: `a${++counter.current}`, date, text: `Confirmed support ticket submission (${ticketId})`, kind: "ticket" },
         ...a,
@@ -94,8 +164,10 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
 
   const cancelTicket = useCallback((id: string) => {
     if (!ticketsRef.current.some((t) => t.id === id)) return false;
-    ticketsRef.current = ticketsRef.current.filter((t) => t.id !== id);
-    setTickets((t) => t.filter((x) => x.id !== id));
+    const nextTickets = ticketsRef.current.filter((t) => t.id !== id);
+    ticketsRef.current = nextTickets;
+    persistTicketSnapshot(nextTickets);
+    setTickets(nextTickets);
     setActivity((a) => [
       { id: `a${++counter.current}`, date: stamp(), text: `Cancelled support ticket (${id})`, kind: "ticket" },
       ...a,
@@ -106,8 +178,10 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const renameTicket = useCallback((fromId: string, toId: string) => {
     if (fromId === toId || ticketsRef.current.some((t) => t.id === toId)) return;
     const swap = (list: Ticket[]) => list.map((t) => (t.id === fromId ? { ...t, id: toId } : t));
-    ticketsRef.current = swap(ticketsRef.current);
-    setTickets(swap);
+    const nextTickets = swap(ticketsRef.current);
+    ticketsRef.current = nextTickets;
+    persistTicketSnapshot(nextTickets);
+    setTickets(nextTickets);
   }, []);
 
   const value = useMemo<AppState>(
