@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application structure
+- Keep FixMyLine pages as TanStack file routes, share demo and ticket state through `AppStateProvider`, and keep diagnosis rules separate from the Botpress chat so all views stay aligned.

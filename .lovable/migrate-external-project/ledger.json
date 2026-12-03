@@ -1,0 +1,111 @@
+{
+  "source": "code-archive",
+  "source_name": "smart-support-sync-main",
+  "capabilities": [
+    {
+      "capability": "code",
+      "source": "Uploaded archive",
+      "outcome": "Ported and verified the FixMyLine pages, demo fixtures, design, and chat integration; 32 tests passed.",
+      "status": "verified",
+      "next_action": "None."
+    },
+    {
+      "capability": "schema",
+      "source": "Supabase project config and Drizzle directory",
+      "outcome": "The archive has no application schema, table migrations, or exported table definitions; migrate the database to Lovable Cloud once source schema is available.",
+      "status": "pending",
+      "next_action": "Request a schema export after the preview."
+    },
+    {
+      "capability": "records",
+      "source": "Application source and archive contents",
+      "outcome": "Demo subscriber, scenario, and ticket fixtures are in code; no database record export is attached.",
+      "status": "pending",
+      "next_action": "Request application-table CSV or JSON exports after the preview; keep demo fixtures in the app."
+    },
+    {
+      "capability": "auth identities",
+      "source": "Generated Supabase auth scaffolding; no sign-in screen or app auth call found",
+      "outcome": "No auth identities were exported; target identity migration remains pending until user records are provided.",
+      "status": "pending",
+      "next_action": "Request the source user export after the preview if existing accounts need migration."
+    },
+    {
+      "capability": "authorization",
+      "source": "Application code and archive schema artifacts",
+      "outcome": "No application roles or access rules were found; source database policies cannot be assessed without schema exports.",
+      "status": "pending",
+      "next_action": "Review policies if a source schema export reveals protected application data."
+    },
+    {
+      "capability": "uploaded file bytes",
+      "source": "FixMyLine home image and browser icon in the archive",
+      "outcome": "The home image was re-homed in this project's asset store and rendered; the original icon is served successfully.",
+      "status": "verified",
+      "next_action": "None."
+    },
+    {
+      "capability": "external providers",
+      "source": "Botpress Edge Webchat public configuration and chat event handlers",
+      "outcome": "The preserved Botpress chat loaded and answered a greeting in the preview; ticket-event parsing remains covered by tests.",
+      "status": "verified",
+      "next_action": "None for chat availability."
+    },
+    {
+      "capability": "external provider ticket actions",
+      "source": "Botpress ticket create/cancel actions",
+      "outcome": "The local complaint create/cancel flow works; live provider ticket writes were not triggered to avoid creating real support records.",
+      "status": "pending",
+      "next_action": "Verify provider ticket actions against a non-production Botpress/support environment."
+    },
+    {
+      "capability": "public endpoints",
+      "source": "Archive route and function inventory",
+      "outcome": "No application API routes or Supabase edge functions were found.",
+      "status": "verified",
+      "next_action": "None."
+    },
+    {
+      "capability": "callbacks",
+      "source": "Archive route inventory",
+      "outcome": "No OAuth or external callback handlers were found.",
+      "status": "verified",
+      "next_action": "None."
+    },
+    {
+      "capability": "webhooks",
+      "source": "Archive route and function inventory",
+      "outcome": "No webhook handlers were found.",
+      "status": "verified",
+      "next_action": "None."
+    },
+    {
+      "capability": "schedules",
+      "source": "Archive route, function, and migration inventory",
+      "outcome": "No scheduled jobs or triggers were found.",
+      "status": "verified",
+      "next_action": "None."
+    },
+    {
+      "capability": "secrets",
+      "source": "Archive inspection; .env was excluded",
+      "outcome": "No secret values were copied or exposed; the source .env was excluded and the migrated chat uses public configuration.",
+      "status": "verified",
+      "next_action": "None for the migrated runtime."
+    },
+    {
+      "capability": "cutover",
+      "source": "Source Botpress endpoint and source Supabase project configuration",
+      "outcome": "Retain the Botpress endpoint; source data and user migration need exports before cutover can be assessed.",
+      "status": "pending",
+      "next_action": "Reconcile data/auth cutover after source exports are supplied."
+    },
+    {
+      "capability": "verification",
+      "source": "Lovable preview",
+      "outcome": "All five routes, required metadata, the hero image, Botpress greeting, local ticket create/cancel, mobile widths, and 32 tests passed; source data and user migration remain pending.",
+      "status": "pending",
+      "next_action": "Verify imported data, identity mapping, and new writes after exports arrive; verify remote ticket actions in a non-production environment."
+    }
+  ]
+}
